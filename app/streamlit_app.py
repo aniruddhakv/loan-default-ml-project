@@ -80,12 +80,15 @@ API_URL = get_api_url()
 DEFAULT_USE_API = bool(os.getenv("API_BASE_URL"))
 
 def call_api(payload: dict) -> dict | None:
-    try:
-        resp = requests.post(API_URL, json=payload, timeout=5)
-        resp.raise_for_status()
-        return resp.json()
-    except Exception:
-        return None
+    # Render free instances can cold-start slowly, so retry with a longer timeout.
+    for _ in range(2):
+        try:
+            resp = requests.post(API_URL, json=payload, timeout=25)
+            resp.raise_for_status()
+            return resp.json()
+        except Exception:
+            continue
+    return None
 
 
 def predict_locally(payload: dict) -> dict:
@@ -193,12 +196,16 @@ if predict_btn:
         if use_api:
             result = call_api(payload)
             if result is None:
-                st.error("API not reachable. Falling back to local model.")
-                try:
-                    result = predict_locally(payload)
-                except Exception as ex:
-                    st.error(f"Local model error: {ex}")
+                if DEFAULT_USE_API:
+                    st.error("API is warming up or temporarily unavailable. Please retry in 20-30 seconds.")
                     result = None
+                else:
+                    st.error("API not reachable. Falling back to local model.")
+                    try:
+                        result = predict_locally(payload)
+                    except Exception as ex:
+                        st.error(f"Local model error: {ex}")
+                        result = None
         else:
             try:
                 result = predict_locally(payload)
