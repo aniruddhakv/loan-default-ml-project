@@ -1,0 +1,7 @@
+# Trained model artefacts are saved here by the training pipeline.
+# This file keeps the directory tracked in git.
+#
+# Files generated:
+#   best_model.pkl    - best performing classifier
+#   preprocessor.pkl  - fitted ColumnTransformer
+#   feature_names.pkl - list of feature names after preprocessing
