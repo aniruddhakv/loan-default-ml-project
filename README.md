@@ -171,6 +171,40 @@ docker run -p 8000:8000 loan-default-risk
 
 ---
 
+## ☁️ Deploy From GitHub With Render
+
+This is the easiest full deployment path for this repository because it can host both the FastAPI API and the Streamlit UI directly from your GitHub repo.
+
+### 1. Push the latest code to GitHub
+
+```bash
+git add .
+git commit -m "Add Render deployment configuration"
+git push
+```
+
+### 2. Deploy on Render
+
+1. Sign in to [Render](https://render.com/)
+2. Click **New +** → **Blueprint**
+3. Connect your GitHub account and select this repository
+4. Render will detect `render.yaml` and create:
+  - `loan-default-api`
+  - `loan-default-ui`
+5. Click **Apply** to deploy both services
+
+The Streamlit app will automatically call the API using Render's internal network.
+
+### 3. Open the deployed app
+
+After the deploy finishes, open the `loan-default-ui` service URL in Render.
+
+Notes:
+- The trained model artefacts in `models/` are committed so prediction works in production.
+- Free plans may spin down after inactivity, so the first request can be slow.
+
+---
+
 ## 🤖 Models Trained
 
 | Model               | Description                         |

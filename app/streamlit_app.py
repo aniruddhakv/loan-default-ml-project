@@ -5,13 +5,13 @@ Run:
     streamlit run app/streamlit_app.py
 """
 import sys
+import os
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st
 import requests
-import json
 from PIL import Image
 
 # ── Page config ───────────────────────────────────────────────────────────────
@@ -69,7 +69,15 @@ st.markdown("""
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
-API_URL = "http://localhost:8000/predict"
+def get_api_url() -> str:
+    base_url = os.getenv("API_BASE_URL", "http://localhost:8000").strip().rstrip("/")
+    if not base_url.startswith(("http://", "https://")):
+        base_url = f"http://{base_url}"
+    return f"{base_url}/predict"
+
+
+API_URL = get_api_url()
+DEFAULT_USE_API = bool(os.getenv("API_BASE_URL"))
 
 def call_api(payload: dict) -> dict | None:
     try:
@@ -97,7 +105,8 @@ with st.sidebar:
         "machine learning algorithms."
     )
     st.markdown("---")
-    use_api = st.toggle("Use REST API (requires `uvicorn api.main:app`)", value=False)
+    use_api = st.toggle("Use REST API", value=DEFAULT_USE_API)
+    st.caption(f"API endpoint: {API_URL}")
     st.markdown("---")
     st.markdown("**Model info**")
     try:

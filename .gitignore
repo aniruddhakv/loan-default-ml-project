@@ -19,6 +19,10 @@ data/processed/*.csv
 
 # ── Models ────────────────────────────────────────────────────────────────────
 models/*.pkl
+!models/best_model.pkl
+!models/preprocessor.pkl
+!models/feature_names.pkl
+!models/input_columns.pkl
 
 # ── Logs ─────────────────────────────────────────────────────────────────────
 logs/
